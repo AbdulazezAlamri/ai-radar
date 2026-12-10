@@ -6,6 +6,11 @@ on:
     - cron: "30 4 * * *"
     - cron: "30 6 * * *"
   workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Re-summarize past days that have no summaries, instead of collecting today"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,7 +43,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python collector/collect.py
+        run: python collector/collect.py ${{ inputs.backfill && '--backfill' || '' }}
       - name: Commit data
         if: steps.guard.outputs.skip != 'true'
         run: |

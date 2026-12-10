@@ -330,6 +330,7 @@ def summarize(items):
     import anthropic
     client = anthropic.Anthropic()
     by_id = {it["id"]: it for it in items}
+    ok = 0
     for i in range(0, len(items), 6):
         batch = items[i:i + 6]
         payload = [{"id": b["id"], "source": b["source"], "source_type": SOURCE_CAT[b["category"]],
@@ -347,9 +348,12 @@ def summarize(items):
             for s in json.loads(text)["items"]:
                 if s["id"] in by_id:
                     by_id[s["id"]].update(s)
+            ok += 1
             print(f"[llm] batch {i // 6 + 1}: in={resp.usage.input_tokens} out={resp.usage.output_tokens}")
         except Exception as ex:
             print(f"[llm] batch {i // 6 + 1} failed: {ex}")
+    if items and not ok:  # never publish an unsummarized day; fail the run so it is visible and retried
+        sys.exit("[llm] every batch failed, nothing written")
     for it in items:
         fill_defaults(it)
     return items
@@ -383,5 +387,24 @@ def main():
     print(f"[done] wrote data/{TODAY}.json with {len(items)} items")
 
 
+def backfill():
+    """Re-summarize past days that were published without summaries (e.g. after an API key failure)."""
+    paths = sorted(DATA.glob("20??-??-??.json"))
+    for path in paths:
+        day = json.loads(path.read_text(encoding="utf-8"))
+        raw = day.get("items", [])
+        if not raw or any(it.get("why_ar") for it in raw):
+            continue
+        print(f"[backfill] {path.stem}: {len(raw)} items")
+        keep = ("id", "title", "url", "source", "category", "published", "snippet")
+        items = select(summarize([{k: it[k] for k in keep if k in it} for it in raw]))
+        items.sort(key=lambda x: (-int(x.get("relevance", 3)), -int(x.get("importance", 3))))
+        day.update(count=len(items), pillars=PILLARS, items=items)
+        out = json.dumps(day, ensure_ascii=False, indent=1)
+        path.write_text(out, encoding="utf-8")
+        if path == paths[-1]:
+            (DATA / "latest.json").write_text(out, encoding="utf-8")
+
+
 if __name__ == "__main__":
-    main()
+    backfill() if "--backfill" in sys.argv else main()
