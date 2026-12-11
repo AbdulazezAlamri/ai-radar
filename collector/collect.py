@@ -393,11 +393,13 @@ def backfill():
     for path in paths:
         day = json.loads(path.read_text(encoding="utf-8"))
         raw = day.get("items", [])
-        if not raw or any(it.get("why_ar") for it in raw):
+        todo = [it for it in raw if not it.get("why_ar")]
+        if not todo:
             continue
-        print(f"[backfill] {path.stem}: {len(raw)} items")
+        print(f"[backfill] {path.stem}: {len(todo)} of {len(raw)} items")
         keep = ("id", "title", "url", "source", "category", "published", "snippet")
-        items = select(summarize([{k: it[k] for k in keep if k in it} for it in raw]))
+        redo = summarize([{k: it[k] for k in keep if k in it} for it in todo])
+        items = select([it for it in raw if it.get("why_ar")] + redo)
         items.sort(key=lambda x: (-int(x.get("relevance", 3)), -int(x.get("importance", 3))))
         day.update(count=len(items), pillars=PILLARS, items=items)
         out = json.dumps(day, ensure_ascii=False, indent=1)
