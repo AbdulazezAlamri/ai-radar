@@ -1,7 +1,7 @@
 {
  "date": "2026-11-08",
  "generated_at": "2026-11-08T10:39:27.754892+00:00",
- "count": 16,
+ "count": 15,
  "pillars": {
   "models": "موديلات",
   "tools": "أدوات",
@@ -134,26 +134,6 @@
    "relevance": 3,
    "poc": false,
    "pillar": "research"
-  },
-  {
-   "id": "1eeaf5457cb1",
-   "title": "The End of AI Frontiers",
-   "url": "https://hunch.net/?p=13764006",
-   "source": "Hacker News (81 pts)",
-   "category": "tech",
-   "published": "2026-11-07T18:04:07Z",
-   "snippet": "",
-   "title_ar": "The End of AI Frontiers",
-   "summary_ar": "The End of AI Frontiers",
-   "why_ar": "",
-   "title_en": "The End of AI Frontiers",
-   "summary_en": "The End of AI Frontiers",
-   "why_en": "",
-   "tags": [],
-   "importance": 3,
-   "relevance": 3,
-   "poc": false,
-   "pillar": "models"
   },
   {
    "id": "e66f4eeac8f3",
